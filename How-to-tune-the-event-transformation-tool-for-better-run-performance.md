@@ -1,7 +1,6 @@
 # Tool performance tunning 
 
 ## Steps before running the tool for actual stream transformation 
-
 It is highly recommended to find the optimal settings for the below paramer before running the actual run of the tool for stream  transformation
 
 Tool running performance depends on the correct value of the following 3 parameters in the standalone-ds.xml
@@ -64,7 +63,8 @@ This test data will be repeatedly used for multiple runs of the performance test
 run the following maven command
 '''bash
  mvn exec:java -Dexec.mainClass="uk.gov.justice.framework.tools.transformation.GenerateTestData"  -Dexec.classpathScope="test"
-''' bash
+
+'''bash
 
 *Note*:
 If you have large test data you need to export and import as below
@@ -147,6 +147,5 @@ Run the
 
 ### How to collect stats at end of the test
  
-
 ### How to debug the tool while running the test
  
