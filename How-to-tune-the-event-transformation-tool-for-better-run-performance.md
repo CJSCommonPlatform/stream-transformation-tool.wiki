@@ -17,7 +17,7 @@ Tool running performance depends on the correct value of the following 3 paramet
 Make sure there is a Database called frameworkeventstore is available with username as framework and password framework  as defined in standalone-ds.xml. The test uses JDBC to run the event data generation and transformation
 Note: standalone-ds.xml is present in stream-transformation-tool/stream-transformation-test/stream-transformation-performance-test/src/resources
 
-`
+```xml
  <xa-datasource jndi-name="java:/app/event-tool/DS.eventstore"
                                pool-name="DS.event-tool.eventstore" enabled="true" spy="true"
                                statistics-enabled="true" use-java-context="true" use-ccm="true">
@@ -54,108 +54,126 @@ Note: standalone-ds.xml is present in stream-transformation-tool/stream-transfor
                                 class-name="org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker"/>
                     </validation>
                 </xa-datasource>
-`
+```
 
-Generate Test data using the main class GenerateTestData
+### Generate Test data using the main class GenerateTestData
 This test data will be repeatedly used for multiple runs of the performance test
 run the following maven command
-'''
- mvn exec:java -Dexec.mainClass="uk.gov.justice.framework.tools.transformation.GenerateTestData"  -Dexec.classpathScope="test"
 
-'''
+```bash
+ mvn exec:java -Dexec.mainClass="uk.gov.justice.framework.tools.transformation.GenerateTestData"  -Dexec.classpathScope="test"
+```
 
 *Note*:
-If you have large test data you need to export and import as below
-Use dat to export as CSV of the after generating test data 
-Use Postico to Import as CSV (match order) to import test data before each run of the performance test
+If you have large test data you need to export and import as below before each test run
+- Use data to export as CSV of the after generating test data 
+- Use Postico to Import as CSV (match order) to import test data before each run of the performance test
 
-5. Tune various required settings as per
+## Tune various required settings for better run performance
 
-## How to tune Thread pool min and max parameters 
-    ```xml
+### How to tune Thread pool min and max parameters 
+```xml
           <managed-executor-service
              name="event-tool"
              jndi-name="java:jboss/ee/concurrency/executor/default"
              context-service="default"
              thread-factory="default"
              hung-task-threshold="60000"
-             *core-threads="28"
-             max-threads="35"*
+             * core-threads="28" *
+             * max-threads="35" *
              keepalive-time="5000"
              queue-length="1000000"
              reject-policy="RETRY_ABORT"/>
           </managed-executor-services>
-    ```xml
+```
 
 ## How to tune connection pool size min and max parameters 
-    ```xml
+```xml
         <xa-pool>
             *<min-pool-size>1</min-pool-size>
             <initial-pool-size>30</initial-pool-size>
             <max-pool-size>50</max-pool-size>*
             <allow-multiple-users>true</allow-multiple-users>
         </xa-pool>
-    '''xml
+```
 
 ## How to tune JVM memory settings 
-    ```xml
+```xml
   java -jar *-Xms1025m* -Dorg.wildfly.swarm.mainProcessFile=/Fully/Qualified/Path/processFile -Devent.transformation.jar=stream-    transformations-0.0.1-SNAPSHOT.jar event-tool-0.0.1-SNAPSHOT-swarm.jar -c standalone-ds.xml
-    ```xml
+```
     
 ### Running the performance test
 Run the performance test (uncomment the @Ignore above the performance test method        
+Please  make sure that correct values are set for the following attributes to get expected test results
+
+```xml
+  <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+             <generateTestData>true</generateTestData>
+             <eventsStreamCount>10</eventsStreamCount>
+             <eventsPerStreamCount>10</eventsPerStreamCount>
+             <databaseEventStreamCount>10</databaseEventStreamCount>
+             <databaseEventLogCount>100</databaseEventLogCount>
+             <runTest>true</runTest>
+             <streamsProcessedCountStepInfo>2</streamsProcessedCountStepInfo>
+             <testDataCountStepInfo>10</testDataCountStepInfo>
+             <debug>false</debug>
+          </systemPropertyVariables>
+        </configuration>
+    </plugin>
+ ```
+
+| Setting               | Description   |Example Values  |
+| ----------------------|:-------------:| -----:|
+| generateTestData      | Will drop and create new tables using liquibase and generate test data| true or false|
+| eventsStreamCount     | Used to specify the number of event streams to be created as test data|  100 |
+| eventsPerStreamCount | Used to specify the number of event log entries to be created as test data|  100 |
+| databaseEventStreamCount| Used to specify the number of event Stream entries present before starting the test| 100|  
+| databaseEventLogCount     | Used to specify the number of event log entries present before starting the test| 100|  
+| runTest | Run the test or not| true or false|
+| streamsProcessedCountStepInfo | How often we need to collect run stats A value of 10 means print log message after event 10 streams have been processed on each pass| 10 |
+|testDataCountStepInfo      | How often we need to collect test data generation stats stats , A value of 10 means print log message after event 10 events have been processed | 10 |
 
 #### GenerateDataOnly
 Performance test can be run just to generate test data only for that please set the generateDataOnly to true on the pom.xml fail safe plugin configuraiton
+```xml
 *<generateDataOnly>true</generateDataOnly>*
-
+```
 #### GenerateTestData
 In order to generate Test data before the acutal tuning test please set the generateDataOnly to true on the pom.xml fail safe plugin configuraiton
-*<generateTestData>true</generateTestData>*
-
+```xml
+<generateTestData>true</generateTestData>*
+```
 #### Required eventsStreamCount and eventsPerStreamCount
-In order to generate Test data before the acutal tuning test please set the generateDataOnly to true on the pom.xml fail safe plugin configuraiton
-*
+In order to generate Test data before the actual tuning test please set the generateDataOnly to true on the pom.xml fail safe plugin configuration
+```xml
     <eventsStreamCount>100</eventsStreamCount>
     <eventsPerStreamCount>10</eventsPerStreamCount>
-*
+```
 Note:
-We need to set this irrespective of whether we are generating test data or not as it would be required to check inital data set up before transformation begins
+We need to set this irrespective of whether we are generating test data or not as it would be required to check initial data set up before transformation begins
 
 
-'''xml
- <plugin>
-    <groupId>org.apache.maven.plugins</groupId>
-    <artifactId>maven-failsafe-plugin</artifactId>
-        <configuration>
-            <systemPropertyVariables>
-                <generateTestData>true</generateTestData>
-                <eventsStreamCount>100</eventsStreamCount>
-                <eventsPerStreamCount>10</eventsPerStreamCount>
-                <generateDataOnly>true</generateDataOnly>
-             </systemPropertyVariables>                
-        </configuration>
-  </plugin>
- '''xml
- 
 Run the test
-`
+```bash
     ~/cpp/stream-transformation-tool/stream-transformation-test/stream-transformation-performance-test$ mvn -f pom.xml clean integration-test -Dit.test=StreamTransformationPerformanceIT#shouldTransformEventInEventStore
-`
+```
 ### How to collect stats at end of the test
- 
-### How to debug the tool while running the test
-  '''xml
-        <systemPropertyVariables>
-                        <generateTestData>true</generateTestData>
-                        <eventsStreamCount>10</eventsStreamCount>
-                        <eventsPerStreamCount>10</eventsPerStreamCount>
-                        <databaseEventStreamCount>10</databaseEventStreamCount>
-                        <databaseEventLogCount>100</databaseEventLogCount>
-                        <runTest>true</runTest>
-                        <streamsProcessedCountStepInfo>2</streamsProcessedCountStepInfo>
-                        <testDataCountStepInfo>10</testDataCountStepInfo>
-                        <debug>false</debug>
-                        <transformationJar></transformationJar>
-                    </systemPropertyVariables>
- '''xml
+
+### How to run the test with custom transformations while running the test
+By default the test uses the example transformation available to it during the run for doing performance testing
+If you need to use your custom stream transformations then remove the generated stream-transformation-performance-test-5.2.0-SNAPSHOT.jar and replace with your custom transformation (file name like stream-transformations*.jar)
+
+### How to debug the event transformation while running the test
+If you need to debug the even transformation while running the test then we have to set debug to true inside pom.xml fail safe plugin systemPropertyVariables as below
+```xml
+             <debug>true</debug>
+  ```
+- Runt the test
+- The test will start and wait for listener on port 5005
+- Create a new Remote Java application to connect on debug port 5005
+   <Insert Remote Java app configuration>
+- Now you would be able to debug the application while the transformations happens
