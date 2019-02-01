@@ -98,10 +98,12 @@ If you have large test data you need to export and import as below before each t
 ```
 
 ## How to tune JVM memory settings 
+The tool runs by default with 2GB memory but if you like to test with higher or lower values
+use the below settings of the fail safe plugin inside pom.xml
 ```xml
-  java -jar *-Xms1025m* -Dorg.wildfly.swarm.mainProcessFile=/Fully/Qualified/Path/processFile -Devent.transformation.jar=stream-    transformations-0.0.1-SNAPSHOT.jar event-tool-0.0.1-SNAPSHOT-swarm.jar -c standalone-ds.xml
+<memoryOptions>2048</memoryOptions>
 ```
-    
+
 ### Running the performance test
 Run the performance test (uncomment the @Ignore above the performance test method        
 Please  make sure that correct values are set for the following attributes to get expected test results
@@ -121,6 +123,7 @@ Please  make sure that correct values are set for the following attributes to ge
              <streamsProcessedCountStepInfo>2</streamsProcessedCountStepInfo>
              <testDataCountStepInfo>10</testDataCountStepInfo>
              <debug>false</debug>
+             <memoryOptions>3098Mb</memoryOptions>
           </systemPropertyVariables>
         </configuration>
     </plugin>
@@ -136,7 +139,7 @@ Please  make sure that correct values are set for the following attributes to ge
 | runTest | Run the test or not| true or false|
 | streamsProcessedCountStepInfo | How often we need to collect run stats A value of 10 means print log message after event 10 streams have been processed on each pass| 10 |
 |testDataCountStepInfo      | How often we need to collect test data generation stats stats , A value of 10 means print log message after event 10 events have been processed | 10 |
-
+|memoryOptions|by default with 2GB memory but if you like to test with higher or lower values|1024Mb|
 #### GenerateDataOnly
 Performance test can be run just to generate test data only for that please set the generateDataOnly to true on the pom.xml fail safe plugin configuraiton
 ```xml
