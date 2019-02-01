@@ -145,4 +145,17 @@ Run the test
 ### How to collect stats at end of the test
  
 ### How to debug the tool while running the test
- 
+  '''xml
+        <systemPropertyVariables>
+                        <generateTestData>true</generateTestData>
+                        <eventsStreamCount>10</eventsStreamCount>
+                        <eventsPerStreamCount>10</eventsPerStreamCount>
+                        <databaseEventStreamCount>10</databaseEventStreamCount>
+                        <databaseEventLogCount>100</databaseEventLogCount>
+                        <runTest>true</runTest>
+                        <streamsProcessedCountStepInfo>2</streamsProcessedCountStepInfo>
+                        <testDataCountStepInfo>10</testDataCountStepInfo>
+                        <debug>false</debug>
+                        <transformationJar></transformationJar>
+                    </systemPropertyVariables>
+ '''xml
