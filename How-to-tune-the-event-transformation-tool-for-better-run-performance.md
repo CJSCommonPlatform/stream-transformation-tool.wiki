@@ -12,6 +12,8 @@ Tool running performance depends on the correct value of the following 3 paramet
 1. Checkout the stream-transformation-tool Project from Github
 2. Run mvn clean install 
 3. Generate Test data 
+4. Tune performance
+5. Run the test 
 
 ### How to generate test Generate Test Data
 Make sure there is a Database called frameworkeventstore is available with username as framework and password framework  as defined in standalone-ds.xml. The test uses JDBC to run the event data generation and transformation
