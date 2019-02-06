@@ -1,21 +1,21 @@
 # Tool performance tuning 
 
 ## Steps before running the tool for actual stream transformation 
-It is highly recommended to find the optimal settings for the below paramer before running the actual run of the tool for stream  transformation
+Tool running performance depends on the correct value of the following 3 settings 
+    - Thread pool min/max settings for the managed executor service (standalone-ds.xml)
+    - Connection pool min/max settings for the Event store data source (standalone-ds.xml)
+    - JVM memory settings (pom.xml)
 
-Tool running performance depends on the correct value of the following 3 parameters in the standalone-ds.xml
-    - Thread pool min/max settings for the managed executor service
-    - Connection pool min/max settings for the Event store data source
-    - JVM memory settings
- 
+It is highly recommended to find the optimal settings for memory, thread pool max/min size, database source connection pool before running the actual run of the tool for stream  transformation
+
 ## How to run the tuning tests
 1. Checkout the stream-transformation-tool Project from Github
 2. Run mvn clean install 
 3. Generate Test data 
-4. Tune performance
+4. Change settings for better performance
 5. Run the test 
 
-### How to generate test Generate Test Data
+### Generate Test Data
 Make sure there is a Database called frameworkeventstore is available with username as framework and password framework  as defined in standalone-ds.xml. The test uses JDBC to run the event data generation and transformation
 Note: standalone-ds.xml is present in stream-transformation-tool/stream-transformation-test/stream-transformation-performance-test/src/resources
 
@@ -58,18 +58,6 @@ Note: standalone-ds.xml is present in stream-transformation-tool/stream-transfor
                 </xa-datasource>
 ```
 
-### Generate Test data using the main class GenerateTestData
-This test data will be repeatedly used for multiple runs of the performance test
-run the following maven command
-
-```bash
- mvn exec:java -Dexec.mainClass="uk.gov.justice.framework.tools.transformation.GenerateTestData"  -Dexec.classpathScope="test"
-```
-
-*Note*:
-If you have large test data you need to export and import as below before each test run
-- Use data to export as CSV of the after generating test data 
-- Use Postico to Import as CSV (match order) to import test data before each run of the performance test
 
 ## Tune various required settings for better run performance
 
@@ -182,3 +170,15 @@ If you need to debug the even transformation while running the test then we have
 - Create a new Remote Java application to connect on debug port 5005
    <Insert Remote Java app configuration>
 - Now you would be able to debug the application while the transformations happens
+
+### Generate Test data using the main class GenerateTestData
+This test data will be repeatedly used for multiple runs of the performance test
+run the following maven command
+
+```bash
+ mvn exec:java -Dexec.mainClass="uk.gov.justice.framework.tools.transformation.GenerateTestData"  -Dexec.classpathScope="test"
+```
+*Note*:
+If you have large test data you need to export and import as below before each test run
+- Use data to export as CSV of the after generating test data 
+- Use Postico to Import as CSV (match order) to import test data before each run of the performance test
