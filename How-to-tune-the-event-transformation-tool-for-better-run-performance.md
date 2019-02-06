@@ -1,19 +1,23 @@
 # Tool performance tuning 
 
 ## Steps before running the tool for actual stream transformation 
-Tool running performance depends on the correct value of the following 3 settings 
-    - Thread pool min/max settings for the managed executor service (standalone-ds.xml)
-    - Connection pool min/max settings for the Event store data source (standalone-ds.xml)
-    - JVM memory settings (pom.xml)
+Tool running performance during a test depends on the correct values of the following 3 settings 
+- Thread pool min/max settings for the managed executor service (standalone-ds.xml)
+- Connection pool min/max settings for the Event store data source (standalone-ds.xml)
+- JVM memory settings (pom.xml)
 
-It is highly recommended to find the optimal settings for memory, thread pool max/min size, database source connection pool before running the actual run of the tool for stream  transformation
+It is highly recommended to find the optimal settings for memory, thread pool max/min size, database source connection pool before running the actual run of the tool for stream transformation
 
 ## How to run the tuning tests
 1. Checkout the stream-transformation-tool Project from Github
 2. Run mvn clean install 
-3. Generate Test data 
+3. Generate Test data by running the performance test to just generate required data
+4. Export Test data from the DB tables event_log and event_stream
+5. Import Test Data into the DB tables event_log and event_stream
 4. Change settings for better performance
-5. Run the test 
+5. Run the performance test
+
+The test objective is to get an optimal settings which gives the best running times for the same number of test events 
 
 ### Generate Test Data
 Make sure there is a Database called frameworkeventstore is available with username as framework and password framework  as defined in standalone-ds.xml. The test uses JDBC to run the event data generation and transformation
@@ -69,8 +73,8 @@ Note: standalone-ds.xml is present in stream-transformation-tool/stream-transfor
              context-service="default"
              thread-factory="default"
              hung-task-threshold="60000"
-             * core-threads="28" *
-             * max-threads="35" *
+             core-threads="28"
+             max-threads="35"
              keepalive-time="5000"
              queue-length="1000000"
              reject-policy="RETRY_ABORT"/>
@@ -80,9 +84,9 @@ Note: standalone-ds.xml is present in stream-transformation-tool/stream-transfor
 ## How to tune connection pool size min and max parameters 
 ```xml
         <xa-pool>
-            *<min-pool-size>1</min-pool-size>
+            <min-pool-size>1</min-pool-size>
             <initial-pool-size>30</initial-pool-size>
-            <max-pool-size>50</max-pool-size>*
+            <max-pool-size>50</max-pool-size>
             <allow-multiple-users>true</allow-multiple-users>
         </xa-pool>
 ```
