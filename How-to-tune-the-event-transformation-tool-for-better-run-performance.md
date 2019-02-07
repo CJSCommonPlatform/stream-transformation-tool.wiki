@@ -156,7 +156,9 @@ We need to set this irrespective of whether we are generating test data or not a
 
 Run the test
 ```bash
-    ~/cpp/stream-transformation-tool/stream-transformation-test/stream-transformation-performance-test$ mvn -f pom.xml clean integration-test -Dit.test=StreamTransformationPerformanceIT#shouldTransformEventInEventStore
+    ~cd stream-transformation-test
+     cd stream-transformation-performance-test
+     mvn -f pom.xml clean integration-test -Dit.test=StreamTransformationPerformanceIT#shouldTransformEventInEventStore
 ```
 ### How to collect stats at end of the test
 
